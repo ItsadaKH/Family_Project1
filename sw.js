@@ -1,4 +1,4 @@
-const CACHE_NAME = "hny2027-family-v4";
+const CACHE_NAME = "hny2027-family-v5";
 
 const ASSETS = [
   "./",
@@ -12,7 +12,6 @@ const ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // โหลดทีละไฟล์เพื่อไม่ให้ล้มทั้งชุด หากบางไฟล์ยังไม่ได้อัปโหลดบน GitHub Pages
       await Promise.allSettled(
         ASSETS.map((asset) => cache.add(asset))
       );
@@ -37,7 +36,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
-  // คำขอไปที่ Google Apps Script ให้ลองเน็ตก่อน ไม่แคชทับให้ข้อมูลค้าง
   if (
     url.hostname.includes("script.google.com") ||
     url.hostname.includes("script.googleusercontent.com")

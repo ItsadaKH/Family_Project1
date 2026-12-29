@@ -112,9 +112,9 @@
         a.onerror = next; next(); return a;
       };
       if (!countdownAudio) countdownAudio = loadAudio(["./coutdown.mp3", "./coutdown.wav"], false, 1.0);
-      if (!fireworkIntroAudio) fireworkIntroAudio = loadAudio(["./Intro-Firework.mp3", "./Intro-Firework.mp3"], false, 0.95);
-      if (!fireworkBedAudio) fireworkBedAudio = loadAudio(["./firework2.wav", "./firework 2.wav", "./firework2.wav", "./firework.mp3"], true, 0.8);
-      if (!bgMusicAudio) bgMusicAudio = loadAudio(["./backgound.wav"], true, 0.55);
+      if (!fireworkIntroAudio) fireworkIntroAudio = loadAudio(["./Intro-Firework.mp3", "./Intro-Firework_2.mp3"], false, 0.95);
+      if (!fireworkBedAudio) fireworkBedAudio = loadAudio(["./firework2.wav", "./firwork%202.wav", "./firwork 2.wav"], true, 0.8);
+      if (!bgMusicAudio) bgMusicAudio = loadAudio(["./backgound.wav"], true, 0.65);
     }
 
     function getAudioCtx() {
@@ -236,7 +236,8 @@
       revealBannerTimer = setTimeout(() => {
         cameraStage.style.transform = "translate3d(0,0,0) scale(1)";
         document.getElementById("hny-banner").classList.add("show");
-        // เล่นเพลงพื้นหลัง backgound.wav วนลูปหลังข้อความขึ้น
+        // เบาเสียง firework2.wav ลงเหลือ 30% หลังข้อความขึ้น แล้วเล่น backgound.wav วนลูป
+        if (fireworkBedAudio) { fireworkBedAudio.volume = 0.3; }
         if (bgMusicAudio?.src) { bgMusicAudio.currentTime = 0; bgMusicAudio.loop = true; bgMusicAudio.play().catch(() => {}); }
         barrageTimer = setInterval(() => { launchArtisticFirework(Math.random() < .25); if (Math.random() < .5) scheduleFw(300, () => launchArtisticFirework(false)); }, 1250);
       }, 12000);
