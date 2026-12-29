@@ -33,13 +33,28 @@
       justify-content: center;
     }
 
+    #blackout-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.28s ease;
+    }
+
+    #blackout-overlay.active {
+      opacity: 1;
+    }
+
     #camera-stage {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      z-index: 1;
+      z-index: 2;
+      pointer-events: none;
       transform-origin: center center;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
@@ -50,20 +65,7 @@
       height: 100%;
       display: block;
       pointer-events: none;
-    }
-
-    #blackout-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 5;
-      transition: opacity 0.28s ease;
-    }
-
-    #blackout-overlay.active {
-      opacity: 1;
+      background: transparent;
     }
 
     .screen {
@@ -502,12 +504,12 @@
       }
 
       if (!fireworkIntroAudio) {
-        fireworkIntroAudio = tryLoad(["./Intro-Firework.mp3", "./Intro-Firework.mp3", "./Intro-Firework.wav"]);
+        fireworkIntroAudio = tryLoad(["./Intro-Firework_2.mp3", "./Intro-Firework.mp3", "./Intro-Firework_2.wav"]);
         fireworkIntroAudio.volume = 0.95;
       }
 
       if (!fireworkBedAudio) {
-        fireworkBedAudio = tryLoad(["./firework2.wav", "./firework.mp3", "./firework_bed.mp3", "./firework.wav"]);
+        fireworkBedAudio = tryLoad(["./firwork%202.wav", "./firwork 2.wav", "./firework2.wav", "./firework.mp3"]);
         fireworkBedAudio.loop = true;
         fireworkBedAudio.volume = 0.8;
       }
@@ -741,7 +743,6 @@
 
         const totalSecs = Math.ceil(diff / 1000);
 
-        // เล่นเสียง coutdown เมื่อนับถอยหลังเหลือ 10 วินาที
         if (totalSecs <= 10 && !countdownSoundPlayed) {
           countdownSoundPlayed = true;
           playCountdownSound();
@@ -783,7 +784,6 @@
       startCountdown();
     }
 
-    // ลำดับโชว์: ดำทั้งหน้า -> พลุลูกแรกใหญ่สุด + กล้องขยับตาม -> พลุต่อเนื่อง 10 วิ -> ขึ้นข้อความ
     function runNewYearShowSequence() {
       if (showSequenceStarted) return;
       showSequenceStarted = true;
@@ -796,14 +796,12 @@
       resetFireworksCanvas();
       startFireworksLoop();
 
-      // 1. เปิดฉากด้วยเสียงพุ่ง Intro-Firework_2.mp3 และพลุลูกแรกใหญ่พิเศษตามกล้อง
       if (fireworkIntroAudio && fireworkIntroAudio.src) {
         fireworkIntroAudio.currentTime = 0;
         fireworkIntroAudio.play().catch(() => {});
       }
       launchHeroFirework();
 
-      // เล่นเสียงหลักต่อเนื่อง firwork 2.wav
       if (fireworkBedAudio && fireworkBedAudio.src) {
         fireworkBedAudio.currentTime = 0;
         fireworkBedAudio.volume = 0.45;
@@ -813,7 +811,6 @@
         });
       }
 
-      // 2. ไทม์ไลน์จุดพลุ 10 วินาทีแรก
       const beatMap = [
         { at: 650,  hero: false, count: 1 },
         { at: 1350, hero: false, count: 2 },
@@ -838,7 +835,6 @@
         });
       });
 
-      // 3. ครบ 10 วินาที: คืนกล้องนิ่งและแสดงข้อความ HAPPY NEW YEAR 2027 + สวัสดีปีใหม่
       revealBannerTimer = setTimeout(() => {
         cameraStage.style.transform = "translate3d(0, 0, 0) scale(1)";
         document.getElementById("hny-banner").classList.add("show");
@@ -895,7 +891,10 @@
       rockets = [];
       sparks = [];
       heroRocketId = null;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
     }
 
     const palette = [
@@ -996,8 +995,8 @@
       const w = window.innerWidth;
       const h = window.innerHeight;
 
-      ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
       ctx.fillRect(0, 0, w, h);
 
       ctx.globalCompositeOperation = "lighter";
