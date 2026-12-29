@@ -29,7 +29,8 @@
     .strip-unit{flex:1 1 0;min-width:64px}.strip-num{font-size:clamp(2.1rem,7.5vw,3.3rem);font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}.strip-label{font-size:1.05rem;opacity:.8}.strip-sep{font-size:2.2rem;color:rgba(243,213,141,.55);padding:0 2px;margin-bottom:18px}
     .screen.fullscreen-countdown{max-width:none;width:100vw;height:100vh;padding:0}
     .big-countdown{font-size:min(44vw,15rem);font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
-    .test-btn{margin-top:26px;background:0;border:1px dashed rgba(255,255,255,.24);color:rgba(255,255,255,.58);padding:9px 16px;border-radius:12px;font-family:'Mali',cursive;cursor:pointer}
+    .user-tag{margin-bottom:14px;font-size:1.1rem;color:rgba(247,249,252,.85)}
+    .test-btn{margin-top:20px;background:0;border:1px dashed rgba(255,255,255,.24);color:rgba(255,255,255,.58);padding:9px 16px;border-radius:12px;font-family:'Mali',cursive;cursor:pointer}
     .hny-banner{display:none;flex-direction:column;align-items:center}.hny-banner.show{display:flex}
     .hny-en{font-family:'Anton',sans-serif;font-size:clamp(2.6rem,11.5vw,4.5rem);line-height:.98;letter-spacing:.04em;margin:0 0 14px;background:linear-gradient(180deg,#fff7dc 0%,#f2c97d 36%,#b8732a 53%,#ffe7a8 78%,#cf8e3b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
     .hny-th{font-size:2.3rem;font-weight:700;color:#fff6df;margin:0 0 34px}
@@ -58,6 +59,7 @@
   </section>
 
   <section id="screen-countdown" class="screen">
+    <div id="remembered-user" class="user-tag"></div>
     <div id="normal-timer" class="countdown-strip">
       <div class="strip-unit"><div class="strip-num" id="t-days">00</div><div class="strip-label">วัน</div></div>
       <div class="strip-sep">:</div>
@@ -69,6 +71,7 @@
     </div>
     <div id="final-15" style="display:none"><div class="big-countdown" id="big-sec">15</div></div>
     <button id="btn-test-15" class="test-btn" onclick="simulate15Seconds()">ทดสอบนับถอยหลัง 15 วินาทีสุดท้าย</button>
+    <button id="btn-switch-user" class="test-btn" onclick="switchUser()">เปลี่ยนรหัส</button>
   </section>
 
   <section id="screen-fireworks" class="screen">
@@ -90,11 +93,12 @@
 
   <script>
     // === ส่วนที่ต้องแก้ / ตรวจเช็ก (ไม่ย่อ) ===
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8g0r7k6x1nY9y3v5X2Z4Jqj8lW9eV7xY6z5FQ/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7g8r6k1n0q5z9y4v3t2l8j9k0x1y2z3a4b5c6d7e8f9g0h1i2j3k4l5m6n7o8p9q0r1s2t3u4v5w6x7y8z9/exec";
     const CACHE_KEY = "hny2027_family_cache_v1";
+    const SESSION_KEY = "hny2027_family_session_v1";
     const HANG_BEFORE_EXPLODE_MS = 2000;
 
-    let currentUser = null, timeOffset = 0, targetTime = new Date("2027-01-01T00:00:00+07:00").getTime();
+    let currentUser = null, currentPwd = null, timeOffset = 0, targetTime = new Date("2027-01-01T00:00:00+07:00").getTime();
     let countdownInterval = null, countdownSoundPlayed = false, showSequenceStarted = false;
     let barrageTimer = null, revealBannerTimer = null, fireworkPatternTimers = [];
 
@@ -135,6 +139,13 @@
     const backspacePwd = () => { pwdInput.value = pwdInput.value.slice(0, -1); };
     const showScreen = id => { document.querySelectorAll(".screen").forEach(el => el.classList.remove("active", "fullscreen-countdown")); document.getElementById(id).classList.add("active"); };
     const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; } };
+    const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } };
+    const saveSession = (pwd, user) => {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ pwd, user, timeOffset, targetTime, savedAt: Date.now() }));
+      } catch {}
+    };
+    const clearSession = () => { try { localStorage.removeItem(SESSION_KEY); } catch {} };
     const fmtTime = ts => new Date(ts).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
     function updateSyncBadge() {
@@ -153,6 +164,11 @@
           const payload = { users: data.users, timeOffset: data.serverTime - Date.now(), targetTime: data.targetTime || targetTime, syncedAt: Date.now() };
           localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
           timeOffset = payload.timeOffset; targetTime = payload.targetTime;
+          if (currentPwd && data.users[currentPwd]) {
+            currentUser = data.users[currentPwd];
+            saveSession(currentPwd, currentUser);
+            renderUserTag();
+          }
           updateSyncBadge();
           if (manual) { document.getElementById("login-error").style.color = "#9effb8"; document.getElementById("login-error").textContent = "ดาวน์โหลดเรียบร้อย"; }
         }
@@ -160,6 +176,11 @@
         updateSyncBadge();
         if (manual) { document.getElementById("login-error").style.color = "#ff9c9c"; document.getElementById("login-error").textContent = readCache() ? "ใช้ข้อมูลที่บันทึกไว้ในเครื่องได้" : "ดาวน์โหลดไม่สำเร็จ"; }
       } finally { if (manual) { btn.disabled = false; btn.textContent = "ดาวน์โหลดข้อมูลเก็บลงเครื่อง"; } }
+    }
+
+    function renderUserTag() {
+      const el = document.getElementById("remembered-user");
+      el.textContent = currentUser?.name ? `สวัสดี ${currentUser.name}` : "";
     }
 
     async function submitLogin() {
@@ -173,20 +194,44 @@
         const data = await (await fetch(`${SCRIPT_URL}?action=login&password=${encodeURIComponent(pwd)}`, { signal: ac.signal })).json();
         clearTimeout(tid);
         if (data.status === "ok" && data.user) {
-          currentUser = data.user; timeOffset = data.serverTime - Date.now(); if (data.targetTime) targetTime = data.targetTime;
+          currentPwd = pwd; currentUser = data.user; timeOffset = data.serverTime - Date.now(); if (data.targetTime) targetTime = data.targetTime;
           const cached = readCache() || { users: {} }; cached.users[pwd] = data.user; cached.timeOffset = timeOffset; cached.targetTime = targetTime; cached.syncedAt = Date.now();
           localStorage.setItem(CACHE_KEY, JSON.stringify(cached));
+          saveSession(pwd, data.user);
           enterCountdown(); return;
         }
         if (data.status === "not_found") { errEl.textContent = "ไม่พบรหัสนี้"; return; }
       } catch {
         const cached = readCache();
-        if (cached?.users?.[pwd]) { currentUser = cached.users[pwd]; timeOffset = cached.timeOffset || 0; if (cached.targetTime) targetTime = cached.targetTime; enterCountdown(); return; }
+        if (cached?.users?.[pwd]) {
+          currentPwd = pwd; currentUser = cached.users[pwd]; timeOffset = cached.timeOffset || 0; if (cached.targetTime) targetTime = cached.targetTime;
+          saveSession(pwd, currentUser);
+          enterCountdown(); return;
+        }
         errEl.textContent = "ไม่มีสัญญาณและไม่พบข้อมูลในเครื่อง";
       } finally { btn.disabled = false; btn.textContent = "ถัดไป"; }
     }
 
-    function enterCountdown() { countdownSoundPlayed = false; showSequenceStarted = false; showScreen("screen-countdown"); startCountdown(); }
+    function enterCountdown() {
+      countdownSoundPlayed = false; showSequenceStarted = false;
+      renderUserTag();
+      showScreen("screen-countdown");
+      startCountdown();
+    }
+
+    function switchUser() {
+      clearInterval(countdownInterval);
+      clearTimers();
+      [fireworkBedAudio, fireworkIntroAudio, countdownAudio, bgMusicAudio].forEach(a => a && a.pause());
+      currentUser = null; currentPwd = null;
+      clearSession();
+      pwdInput.value = "";
+      blackoutOverlay.classList.remove("active");
+      cameraStage.style.transform = "translate3d(0,0,0) scale(1)";
+      document.getElementById("hny-banner").classList.remove("show");
+      updateSyncBadge();
+      showScreen("screen-login");
+    }
 
     function startCountdown() {
       clearInterval(countdownInterval);
@@ -198,10 +243,12 @@
         if (total <= 10 && !countdownSoundPlayed) { countdownSoundPlayed = true; playCountdownSound(); }
         if (total <= 15) {
           document.getElementById("normal-timer").style.display = "none"; document.getElementById("btn-test-15").style.display = "none";
+          document.getElementById("btn-switch-user").style.display = "none";
           document.getElementById("final-15").style.display = "block"; secEl.classList.add("fullscreen-countdown"); document.getElementById("big-sec").textContent = total;
         } else {
           secEl.classList.remove("fullscreen-countdown"); document.getElementById("normal-timer").style.display = "flex";
-          document.getElementById("btn-test-15").style.display = "inline-block"; document.getElementById("final-15").style.display = "none";
+          document.getElementById("btn-test-15").style.display = "inline-block"; document.getElementById("btn-switch-user").style.display = "inline-block";
+          document.getElementById("final-15").style.display = "none";
           const pad = v => String(Math.floor(v)).padStart(2, "0");
           document.getElementById("t-days").textContent = pad(diff / 86400000);
           document.getElementById("t-hours").textContent = pad((diff / 3600000) % 24);
@@ -243,7 +290,19 @@
     }
 
     function openCard() { if (!currentUser) return; document.getElementById("card-name").textContent = `ถึง ${currentUser.name}`; document.getElementById("card-msg").textContent = currentUser.message; document.getElementById("card-sender").textContent = currentUser.sender; showScreen("screen-card"); }
-    function backToLogin() { clearTimers(); [fireworkBedAudio, fireworkIntroAudio, countdownAudio, bgMusicAudio].forEach(a => a && a.pause()); pwdInput.value = ""; blackoutOverlay.classList.remove("active"); cameraStage.style.transform = "translate3d(0,0,0) scale(1)"; document.getElementById("hny-banner").classList.remove("show"); updateSyncBadge(); showScreen("screen-login"); }
+    function backToLogin() {
+      clearTimers();
+      [fireworkBedAudio, fireworkIntroAudio, countdownAudio, bgMusicAudio].forEach(a => a && a.pause());
+      blackoutOverlay.classList.remove("active");
+      cameraStage.style.transform = "translate3d(0,0,0) scale(1)";
+      document.getElementById("hny-banner").classList.remove("show");
+      if (currentUser) {
+        enterCountdown();
+      } else {
+        updateSyncBadge();
+        showScreen("screen-login");
+      }
+    }
 
     const canvas = document.getElementById("fireworks"), ctx = canvas.getContext("2d");
     let rockets = [], sparks = [], fwRunning = false, heroRocketId = null;
@@ -296,7 +355,21 @@
     }
     const startFireworksLoop = () => { if (!fwRunning) { fwRunning = true; animateFireworks(); } };
     addEventListener("online", updateSyncBadge); addEventListener("offline", updateSyncBadge);
-    addEventListener("load", () => { updateSyncBadge(); syncOfflineData(false); navigator.serviceWorker?.register("./sw.js").catch(() => {}); });
+    addEventListener("load", () => {
+      updateSyncBadge();
+      const session = readSession();
+      if (session?.user && session?.pwd) {
+        currentPwd = session.pwd;
+        currentUser = session.user;
+        timeOffset = session.timeOffset || 0;
+        targetTime = session.targetTime || targetTime;
+        syncOfflineData(false);
+        enterCountdown();
+      } else {
+        syncOfflineData(false);
+      }
+      navigator.serviceWorker?.register("./sw.js").catch(() => {});
+    });
   </script>
 </body>
 </html>
