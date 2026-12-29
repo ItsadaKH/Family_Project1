@@ -56,7 +56,7 @@
       z-index: 2;
       pointer-events: none;
       transform-origin: center center;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
@@ -441,7 +441,7 @@
     <button id="btn-test-15" class="test-btn" onclick="simulate15Seconds()">ทดสอบนับถอยหลัง 15 วินาทีสุดท้าย</button>
   </section>
 
-  <!-- หน้า 3: พลุ + ข้อความขึ้นหลังจบ 10 วิ -->
+  <!-- หน้า 3: พลุ + ข้อความขึ้นหลังจบชุดพลุ -->
   <section id="screen-fireworks" class="screen">
     <div id="hny-banner" class="hny-banner">
       <h1 class="hny-en">HAPPY NEW YEAR<br>2027</h1>
@@ -461,8 +461,9 @@
   </section>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySiYZWr5HCwzReIh410RxGHFJa2aztwdirkhehgw7B0KK5muQr7mVd2E4596YjjsEb/exec";
+    const SCRIPT_URL = "YOUR_APPS_SCRIPT_URL_HERE";
     const CACHE_KEY = "hny2027_family_cache_v1";
+    const HANG_BEFORE_EXPLODE_MS = 2000; // พลุขึ้นถึงแล้วค้าง 2 วินาทีก่อนระเบิด
 
     let currentUser = null;
     let timeOffset = 0;
@@ -504,12 +505,12 @@
       }
 
       if (!fireworkIntroAudio) {
-        fireworkIntroAudio = tryLoad(["./Intro-Firework_2.mp3", "./Intro-Firework.mp3", "./Intro-Firework_2.wav"]);
+        fireworkIntroAudio = tryLoad(["./Intro-Firework.mp3", "./Intro-Firework.mp3", "./Intro-Firework_2.wav"]);
         fireworkIntroAudio.volume = 0.95;
       }
 
       if (!fireworkBedAudio) {
-        fireworkBedAudio = tryLoad(["./firwork%202.wav", "./firwork 2.wav", "./firework2.wav", "./firework.mp3"]);
+        fireworkBedAudio = tryLoad(["./firework2.wav", "./firework 2.wav", "./firework2.wav", "./firework.mp3"]);
         fireworkBedAudio.loop = true;
         fireworkBedAudio.volume = 0.8;
       }
@@ -564,7 +565,6 @@
       fireworkPatternTimers.push(t);
     }
 
-    // แป้นตัวเลขหน้าแรก
     function pressKey(num) {
       if (pwdInput.value.length < 6) pwdInput.value += num;
       document.getElementById("login-error").textContent = "";
@@ -806,35 +806,36 @@
         fireworkBedAudio.currentTime = 0;
         fireworkBedAudio.volume = 0.45;
         fireworkBedAudio.play().catch(() => {});
-        scheduleFirework(1400, () => {
-          if (fireworkBedAudio) fireworkBedAudio.volume = 0.82;
+        scheduleFirework(2200, () => {
+          if (fireworkBedAudio) fireworkBedAudio.volume = 0.85;
         });
       }
 
       const beatMap = [
-        { at: 650,  hero: false, count: 1 },
-        { at: 1350, hero: false, count: 2 },
-        { at: 2250, hero: true,  count: 1 },
-        { at: 3050, hero: false, count: 2 },
-        { at: 3950, hero: false, count: 1 },
-        { at: 4650, hero: true,  count: 1 },
-        { at: 5400, hero: false, count: 2 },
-        { at: 6250, hero: false, count: 2 },
-        { at: 7050, hero: true,  count: 1 },
-        { at: 7850, hero: false, count: 2 },
-        { at: 8650, hero: false, count: 3 },
-        { at: 9450, hero: true,  count: 1 }
+        { at: 750,  hero: false, count: 1 },
+        { at: 1550, hero: false, count: 2 },
+        { at: 2600, hero: true,  count: 1 },
+        { at: 3500, hero: false, count: 2 },
+        { at: 4500, hero: false, count: 1 },
+        { at: 5400, hero: true,  count: 1 },
+        { at: 6350, hero: false, count: 2 },
+        { at: 7350, hero: false, count: 2 },
+        { at: 8300, hero: true,  count: 1 },
+        { at: 9300, hero: false, count: 2 },
+        { at: 10300, hero: false, count: 3 },
+        { at: 11200, hero: true,  count: 1 }
       ];
 
       beatMap.forEach(item => {
         scheduleFirework(item.at, () => {
           if (item.hero) launchArtisticFirework(true);
           for (let i = 0; i < item.count; i++) {
-            scheduleFirework(i * 140, () => launchArtisticFirework(false));
+            scheduleFirework(i * 150, () => launchArtisticFirework(false));
           }
         });
       });
 
+      // เผื่อเวลาให้พลุลูกแรกค้าง 2 วิก่อนระเบิด แล้วค่อยแสดงข้อความ
       revealBannerTimer = setTimeout(() => {
         cameraStage.style.transform = "translate3d(0, 0, 0) scale(1)";
         document.getElementById("hny-banner").classList.add("show");
@@ -843,10 +844,10 @@
           const big = Math.random() < 0.25;
           launchArtisticFirework(big);
           if (Math.random() < 0.5) {
-            scheduleFirework(280, () => launchArtisticFirework(false));
+            scheduleFirework(300, () => launchArtisticFirework(false));
           }
-        }, 1150);
-      }, 10000);
+        }, 1250);
+      }, 12000);
     }
 
     function openCard() {
@@ -870,7 +871,7 @@
       showScreen("screen-login");
     }
 
-    // --- ระบบพลุความละเอียดสูง ---
+    // --- ระบบพลุความละเอียดสูง + ช่วงค้าง 2 วินาทีก่อนระเบิด ---
     const canvas = document.getElementById("fireworks");
     const ctx = canvas.getContext("2d");
     let rockets = [];
@@ -922,6 +923,8 @@
         targetY,
         colorSet: palette[0],
         isHero: true,
+        phase: "rising", // rising -> hanging -> exploded
+        hangStartedAt: null,
         trail: []
       });
     }
@@ -942,6 +945,8 @@
         targetY,
         colorSet,
         isHero,
+        phase: "rising",
+        hangStartedAt: null,
         trail: []
       });
     }
@@ -974,19 +979,19 @@
       }
 
       if (r.isHero && r.id === heroRocketId) {
-        cameraStage.style.transform = "translate3d(0, -10px, 0) scale(1.04)";
+        cameraStage.style.transform = "translate3d(0, -12px, 0) scale(1.05)";
         setTimeout(() => {
           cameraStage.style.transform = "translate3d(0, 0, 0) scale(1)";
-        }, 260);
+        }, 300);
       }
     }
 
-    function updateCameraFollow(heroRocket) {
+    function updateCameraFollow(heroRocket, isHanging = false) {
       if (!heroRocket) return;
       const h = window.innerHeight;
       const progress = Math.max(0, Math.min(1, 1 - heroRocket.y / h));
       const panY = (0.5 - progress) * 76;
-      const zoom = 1 + progress * 0.09;
+      const zoom = 1 + progress * 0.09 + (isHanging ? 0.03 : 0);
       cameraStage.style.transform = `translate3d(0, ${panY.toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`;
     }
 
@@ -994,6 +999,7 @@
       if (!fwRunning) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
+      const now = performance.now();
 
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
@@ -1002,19 +1008,48 @@
       ctx.globalCompositeOperation = "lighter";
 
       let activeHero = null;
+      let heroHanging = false;
 
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
-        r.trail.push({ x: r.x, y: r.y });
-        if (r.trail.length > (r.isHero ? 16 : 9)) r.trail.shift();
 
-        r.x += r.vx;
-        r.y += r.vy;
-        r.vy *= 0.986;
+        if (r.phase === "rising") {
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > (r.isHero ? 16 : 9)) r.trail.shift();
+
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy *= 0.986;
+
+          if (r.y <= r.targetY || r.vy >= -1.2) {
+            r.phase = "hanging";
+            r.hangStartedAt = now;
+            r.vx = 0;
+            r.vy = -0.18; // ลอยค้างช้าๆ ก่อนระเบิด
+          }
+        } else if (r.phase === "hanging") {
+          r.x += (Math.random() - 0.5) * 0.35;
+          r.y += r.vy;
+          if (r.trail.length > 0) r.trail.shift();
+
+          // จุดประกายรอระเบิดบนยอด
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.isHero ? 8.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = r.colorSet[0];
+          ctx.globalAlpha = 0.45 + 0.45 * Math.sin(now * 0.04);
+          ctx.fill();
+
+          if (now - r.hangStartedAt >= HANG_BEFORE_EXPLODE_MS) {
+            explodeRocket(r);
+            rockets.splice(i, 1);
+            continue;
+          }
+        }
 
         if (r.isHero && r.id === heroRocketId) {
           activeHero = r;
-          updateCameraFollow(r);
+          heroHanging = r.phase === "hanging";
+          updateCameraFollow(r, heroHanging);
         }
 
         for (let t = 0; t < r.trail.length; t++) {
@@ -1025,11 +1060,6 @@
           ctx.fillStyle = r.colorSet[0];
           ctx.globalAlpha = ratio * 0.85;
           ctx.fill();
-        }
-
-        if (r.y <= r.targetY || r.vy >= -1.2) {
-          explodeRocket(r);
-          rockets.splice(i, 1);
         }
       }
 
@@ -1054,7 +1084,7 @@
           continue;
         }
 
-        const flicker = s.twinkle ? (0.65 + 0.35 * Math.sin(performance.now() * 0.03 + i)) : 1;
+        const flicker = s.twinkle ? (0.65 + 0.35 * Math.sin(now * 0.03 + i)) : 1;
 
         if (s.trail.length > 1) {
           ctx.beginPath();
