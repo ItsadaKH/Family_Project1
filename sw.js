@@ -1,12 +1,20 @@
-const CACHE_NAME = "hny2027-family-v1";
+const CACHE_NAME = "hny2027-family-v3";
 const ASSETS = [
   "./",
-  "./index.html"
+  "./index.html",
+  "./coutdown.mp3",
+  "./Intro-Firework.mp3",
+  "./firework2.wav"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // โหลดทีละไฟล์เพื่อไม่ให้ล้มทั้งชุดถ้าบางไฟล์เสียงยังไม่ได้อัปโหลด
+      await Promise.allSettled(
+        ASSETS.map((asset) => cache.add(asset))
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -25,8 +33,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
-  // คำขอไปที่ Apps Script ให้ลองเน็ตก่อน ไม่แคชทับให้ค้าง
-  if (url.hostname.includes("script.google.com") || url.hostname.includes("script.googleusercontent.com")) {
+  // คำขอไปที่ Google Apps Script ให้ลองเน็ตก่อน ไม่แคชทับให้ค้าง
+  if (
+    url.hostname.includes("script.google.com") ||
+    url.hostname.includes("script.googleusercontent.com")
+  ) {
     return;
   }
 

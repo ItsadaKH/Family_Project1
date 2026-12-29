@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070e1c" />
+  <meta name="theme-color" content="#000000" />
   <title>2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Mali:wght@500;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-night: #070e1c;
@@ -15,7 +15,7 @@
       --gold-strong: #e5be63;
       --cream: #fcf8f0;
       --cream-text: #2a231c;
-      --line: rgba(243, 213, 141, 0.22);
+      --line: rgba(243, 213, 141, 0.25);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -24,7 +24,7 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'Mali', cursive, sans-serif;
       background: radial-gradient(circle at 50% 18%, #11203d 0%, var(--bg-night) 72%);
       color: #f7f9fc;
       overflow-x: hidden;
@@ -33,22 +33,46 @@
       justify-content: center;
     }
 
-    canvas#fireworks {
+    #camera-stage {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+      transform-origin: center center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    canvas#fireworks {
       width: 100%;
       height: 100%;
+      display: block;
       pointer-events: none;
-      z-index: 1;
+    }
+
+    #blackout-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      transition: opacity 0.28s ease;
+    }
+
+    #blackout-overlay.active {
+      opacity: 1;
     }
 
     .screen {
       display: none;
       position: relative;
-      z-index: 2;
+      z-index: 10;
       width: 100%;
-      max-width: 460px;
-      padding: 24px 20px 36px;
+      max-width: 520px;
+      padding: 24px 18px 36px;
       text-align: center;
       animation: fadeIn 0.45s ease;
     }
@@ -67,19 +91,19 @@
     }
 
     .minimal-title {
-      font-family: 'Sarabun', sans-serif;
-      font-size: 2.1rem;
-      font-weight: 600;
+      font-family: 'Mali', cursive;
+      font-size: 2.2rem;
+      font-weight: 700;
       letter-spacing: 0.04em;
       color: var(--gold);
-      margin: 0 0 10px;
+      margin: 0 0 8px;
     }
 
     .minimal-sub {
       font-size: 1.3rem;
-      color: rgba(247, 249, 252, 0.82);
-      margin: 0 0 22px;
-      line-height: 1.55;
+      color: rgba(247, 249, 252, 0.85);
+      margin: 0 0 20px;
+      line-height: 1.5;
     }
 
     .offline-pill {
@@ -89,9 +113,9 @@
       font-size: 1rem;
       padding: 7px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--line);
-      color: rgba(247, 249, 252, 0.88);
+      color: rgba(247, 249, 252, 0.9);
       margin-bottom: 18px;
     }
 
@@ -99,13 +123,14 @@
     .pwd-display {
       width: 100%;
       max-width: 270px;
+      font-family: 'Mali', cursive;
       font-size: 2.5rem;
       font-weight: 700;
       letter-spacing: 0.24em;
       text-align: center;
       padding: 15px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(243, 213, 141, 0.45);
       color: var(--gold);
       margin-bottom: 18px;
@@ -122,16 +147,15 @@
     }
 
     .key-btn {
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'Mali', cursive;
       font-size: 1.85rem;
-      font-weight: 600;
+      font-weight: 700;
       padding: 17px 0;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
       color: #fff;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
     }
 
     .key-btn:active {
@@ -142,7 +166,7 @@
     .btn-primary {
       width: 100%;
       max-width: 300px;
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'Mali', cursive;
       font-size: 1.45rem;
       font-weight: 700;
       padding: 17px 24px;
@@ -151,7 +175,7 @@
       background: linear-gradient(135deg, var(--gold) 0%, var(--gold-strong) 100%);
       color: #16120a;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(229, 190, 99, 0.22);
+      box-shadow: 0 10px 26px rgba(229, 190, 99, 0.24);
     }
 
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -160,13 +184,13 @@
       margin-top: 12px;
       width: 100%;
       max-width: 300px;
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'Mali', cursive;
       font-size: 1.15rem;
       font-weight: 600;
       padding: 13px 18px;
       border-radius: 16px;
       border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--gold);
       cursor: pointer;
     }
@@ -178,34 +202,49 @@
       min-height: 1.6em;
     }
 
-    /* หน้า 2: เฉพาะตัวเลขเวลา */
-    .timer-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+    /* หน้า 2: กล่องข้อความนับถอยหลังต่อกันยาวๆ */
+    .countdown-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
-      max-width: 360px;
-    }
-
-    .time-box {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--line);
       border-radius: 22px;
-      padding: 24px 12px;
+      padding: 18px 10px;
+      backdrop-filter: blur(6px);
+      overflow-x: auto;
     }
 
-    .time-num {
-      font-size: 3.4rem;
+    .strip-unit {
+      flex: 1 1 0;
+      min-width: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .strip-num {
+      font-family: 'Mali', cursive;
+      font-size: clamp(2.1rem, 7.5vw, 3.3rem);
       font-weight: 700;
       color: var(--gold);
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
     }
 
-    .time-label {
-      font-size: 1.25rem;
-      color: rgba(247, 249, 252, 0.78);
-      margin-top: 8px;
+    .strip-label {
+      font-size: 1.05rem;
+      color: rgba(247, 249, 252, 0.8);
+      margin-top: 4px;
+    }
+
+    .strip-sep {
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      font-weight: 700;
+      color: rgba(243, 213, 141, 0.55);
+      padding: 0 2px;
+      margin-bottom: 18px;
     }
 
     /* โหมด 15 วินาทีสุดท้าย: เต็มจอมีเฉพาะตัวเลข */
@@ -218,13 +257,13 @@
     }
 
     .big-countdown {
-      font-family: 'Sarabun', sans-serif;
+      font-family: 'Mali', cursive;
       font-size: min(44vw, 15rem);
       font-weight: 700;
       color: var(--gold);
       line-height: 1;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 42px rgba(243, 213, 141, 0.45);
+      text-shadow: 0 0 42px rgba(243, 213, 141, 0.48);
       animation: softPulse 1s infinite;
     }
 
@@ -234,35 +273,63 @@
     }
 
     .test-btn {
-      margin-top: 28px;
+      margin-top: 26px;
       background: transparent;
-      border: 1px dashed rgba(255, 255, 255, 0.22);
-      color: rgba(255, 255, 255, 0.52);
-      padding: 8px 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.58);
+      padding: 9px 16px;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-family: 'Mali', cursive;
+      font-size: 0.98rem;
       cursor: pointer;
     }
 
-    /* หน้า 3: หน้าพลุ (มีเฉพาะ สวัสดีปีใหม่ + Happy New Year 2027 + ปุ่มเปิดการ์ด) */
+    /* หน้า 3: ฟอนต์ HAPPY NEW YEAR ตามภาพ */
+    .hny-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: bannerReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hny-banner.show {
+      display: flex;
+    }
+
+    @keyframes bannerReveal {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .hny-en {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 3.1rem;
-      font-weight: 700;
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.6rem, 11.5vw, 4.5rem);
+      line-height: 0.98;
       letter-spacing: 0.04em;
-      color: var(--gold);
-      margin: 0 0 10px;
-      line-height: 1.12;
-      text-shadow: 0 0 24px rgba(243, 213, 141, 0.35);
+      text-transform: uppercase;
+      margin: 0 0 14px;
+      background: linear-gradient(
+        180deg,
+        #fff7dc 0%,
+        #f2c97d 36%,
+        #b8732a 53%,
+        #ffe7a8 78%,
+        #cf8e3b 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(242, 185, 92, 0.45))
+              drop-shadow(0 0 8px rgba(255, 232, 178, 0.35));
     }
 
     .hny-th {
       font-family: 'Mali', cursive;
-      font-size: 2.35rem;
+      font-size: 2.3rem;
       font-weight: 700;
-      color: #ffffff;
-      margin: 0 0 36px;
-      line-height: 1.3;
+      color: #fff6df;
+      margin: 0 0 34px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
     }
 
     /* หน้า 4: การ์ดอวยพร */
@@ -272,7 +339,7 @@
       color: var(--cream-text);
       border-radius: 26px;
       padding: 36px 26px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
       border: 1px solid rgba(140, 90, 24, 0.18);
       text-align: center;
     }
@@ -287,6 +354,7 @@
     }
 
     .card-message {
+      font-family: 'Mali', cursive;
       font-size: 1.55rem;
       line-height: 1.8;
       margin: 0 0 26px;
@@ -305,7 +373,11 @@
 </head>
 <body>
 
-  <canvas id="fireworks"></canvas>
+  <div id="blackout-overlay"></div>
+
+  <div id="camera-stage">
+    <canvas id="fireworks"></canvas>
+  </div>
 
   <!-- หน้า 1: รหัสผ่าน -->
   <section id="screen-login" class="screen active">
@@ -336,24 +408,27 @@
     <div id="login-error" class="error-msg"></div>
   </section>
 
-  <!-- หน้า 2: เฉพาะตัวเลขเวลา -->
+  <!-- หน้า 2: กล่องข้อความนับถอยหลังต่อกันยาวๆ -->
   <section id="screen-countdown" class="screen">
-    <div id="normal-timer" class="timer-grid">
-      <div class="time-box">
-        <div class="time-num" id="t-days">00</div>
-        <div class="time-label">วัน</div>
+    <div id="normal-timer" class="countdown-strip">
+      <div class="strip-unit">
+        <div class="strip-num" id="t-days">00</div>
+        <div class="strip-label">วัน</div>
       </div>
-      <div class="time-box">
-        <div class="time-num" id="t-hours">00</div>
-        <div class="time-label">ชั่วโมง</div>
+      <div class="strip-sep">:</div>
+      <div class="strip-unit">
+        <div class="strip-num" id="t-hours">00</div>
+        <div class="strip-label">ชม.</div>
       </div>
-      <div class="time-box">
-        <div class="time-num" id="t-mins">00</div>
-        <div class="time-label">นาที</div>
+      <div class="strip-sep">:</div>
+      <div class="strip-unit">
+        <div class="strip-num" id="t-mins">00</div>
+        <div class="strip-label">นาที</div>
       </div>
-      <div class="time-box">
-        <div class="time-num" id="t-secs">00</div>
-        <div class="time-label">วินาที</div>
+      <div class="strip-sep">:</div>
+      <div class="strip-unit">
+        <div class="strip-num" id="t-secs">00</div>
+        <div class="strip-label">วิ</div>
       </div>
     </div>
 
@@ -364,13 +439,13 @@
     <button id="btn-test-15" class="test-btn" onclick="simulate15Seconds()">ทดสอบนับถอยหลัง 15 วินาทีสุดท้าย</button>
   </section>
 
-  <!-- หน้า 3: หน้าพลุ (มีเฉพาะ สวัสดีปีใหม่ + Happy New Year 2027) -->
+  <!-- หน้า 3: พลุ + ข้อความขึ้นหลังจบ 10 วิ -->
   <section id="screen-fireworks" class="screen">
-    <h1 class="hny-en">Happy New Year<br>2027</h1>
-    <p class="hny-th">สวัสดีปีใหม่</p>
-    <button id="btn-open-card" class="btn-primary" style="display: none;" onclick="openCard()">
-      เปิดการ์ด
-    </button>
+    <div id="hny-banner" class="hny-banner">
+      <h1 class="hny-en">HAPPY NEW YEAR<br>2027</h1>
+      <p class="hny-th">สวัสดีปีใหม่</p>
+      <button id="btn-open-card" class="btn-primary" onclick="openCard()">เปิดการ์ด</button>
+    </div>
   </section>
 
   <!-- หน้า 4: การ์ดอวยพร -->
@@ -391,10 +466,103 @@
     let timeOffset = 0;
     let targetTime = new Date("2027-01-01T00:00:00+07:00").getTime();
     let countdownInterval = null;
+    let countdownSoundPlayed = false;
+    let showSequenceStarted = false;
+    let barrageTimer = null;
+    let revealBannerTimer = null;
+    let fireworkPatternTimers = [];
 
     const pwdInput = document.getElementById("pwd-input");
     const syncStatusEl = document.getElementById("sync-status");
+    const cameraStage = document.getElementById("camera-stage");
+    const blackoutOverlay = document.getElementById("blackout-overlay");
 
+    // --- ระบบเสียงซิงก์กับ coutdown.mp3 (10 วิสุดท้าย), Intro-Firework_2.mp3 และ firwork 2.wav ---
+    let countdownAudio = null;
+    let fireworkIntroAudio = null;
+    let fireworkBedAudio = null;
+    let audioCtx = null;
+
+    function initAudioAssets() {
+      const tryLoad = (paths) => {
+        const audio = new Audio();
+        audio.preload = "auto";
+        let idx = 0;
+        const next = () => {
+          if (idx < paths.length) audio.src = paths[idx++];
+        };
+        audio.onerror = next;
+        next();
+        return audio;
+      };
+
+      if (!countdownAudio) {
+        countdownAudio = tryLoad(["./coutdown.mp3", "./coutdown.wav", "./coutdown.ogg"]);
+        countdownAudio.volume = 1.0;
+      }
+
+      if (!fireworkIntroAudio) {
+        fireworkIntroAudio = tryLoad(["./Intro-Firework.mp3", "./Intro-Firework.mp3", "./Intro-Firework.wav"]);
+        fireworkIntroAudio.volume = 0.95;
+      }
+
+      if (!fireworkBedAudio) {
+        fireworkBedAudio = tryLoad(["./firework2.wav", "./firework.mp3", "./firework_bed.mp3", "./firework.wav"]);
+        fireworkBedAudio.loop = true;
+        fireworkBedAudio.volume = 0.8;
+      }
+    }
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playCountdownSound() {
+      if (countdownAudio && countdownAudio.src) {
+        countdownAudio.currentTime = 0;
+        countdownAudio.play().catch(() => playFallbackBeep(10));
+      } else {
+        playFallbackBeep(10);
+      }
+    }
+
+    function playFallbackBeep(times = 10) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      for (let i = 0; i < times; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = i === times - 1 ? 1120 : 840;
+        const start = ctx.currentTime + i * 1.0;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.28);
+      }
+    }
+
+    function clearFireworkPatternTimers() {
+      fireworkPatternTimers.forEach(t => clearTimeout(t));
+      fireworkPatternTimers = [];
+      clearInterval(barrageTimer);
+      clearTimeout(revealBannerTimer);
+    }
+
+    function scheduleFirework(delayMs, fn) {
+      const t = setTimeout(fn, delayMs);
+      fireworkPatternTimers.push(t);
+    }
+
+    // แป้นตัวเลขหน้าแรก
     function pressKey(num) {
       if (pwdInput.value.length < 6) pwdInput.value += num;
       document.getElementById("login-error").textContent = "";
@@ -488,6 +656,9 @@
     }
 
     async function submitLogin() {
+      initAudioAssets();
+      getAudioCtx();
+
       const pwd = pwdInput.value.trim();
       const errEl = document.getElementById("login-error");
       const btn = document.getElementById("btn-login");
@@ -547,6 +718,8 @@
     }
 
     function enterCountdown() {
+      countdownSoundPlayed = false;
+      showSequenceStarted = false;
       showScreen("screen-countdown");
       startCountdown();
     }
@@ -562,11 +735,18 @@
         if (diff <= 0) {
           clearInterval(countdownInterval);
           countdownSecEl.classList.remove("fullscreen-countdown");
-          triggerFireworksShow();
+          runNewYearShowSequence();
           return;
         }
 
         const totalSecs = Math.ceil(diff / 1000);
+
+        // เล่นเสียง coutdown เมื่อนับถอยหลังเหลือ 10 วินาที
+        if (totalSecs <= 10 && !countdownSoundPlayed) {
+          countdownSoundPlayed = true;
+          playCountdownSound();
+        }
+
         if (totalSecs <= 15) {
           document.getElementById("normal-timer").style.display = "none";
           document.getElementById("btn-test-15").style.display = "none";
@@ -575,7 +755,7 @@
           document.getElementById("big-sec").textContent = totalSecs;
         } else {
           countdownSecEl.classList.remove("fullscreen-countdown");
-          document.getElementById("normal-timer").style.display = "grid";
+          document.getElementById("normal-timer").style.display = "flex";
           document.getElementById("btn-test-15").style.display = "inline-block";
           document.getElementById("final-15").style.display = "none";
 
@@ -591,21 +771,86 @@
         }
       };
       tick();
-      countdownInterval = setInterval(tick, 250);
+      countdownInterval = setInterval(tick, 180);
     }
 
     function simulate15Seconds() {
+      initAudioAssets();
+      getAudioCtx();
+      countdownSoundPlayed = false;
+      showSequenceStarted = false;
       targetTime = Date.now() + timeOffset + 15000;
       startCountdown();
     }
 
-    function triggerFireworksShow() {
-      document.getElementById("btn-open-card").style.display = "none";
+    // ลำดับโชว์: ดำทั้งหน้า -> พลุลูกแรกใหญ่สุด + กล้องขยับตาม -> พลุต่อเนื่อง 10 วิ -> ขึ้นข้อความ
+    function runNewYearShowSequence() {
+      if (showSequenceStarted) return;
+      showSequenceStarted = true;
+      initAudioAssets();
+      clearFireworkPatternTimers();
+
+      document.getElementById("hny-banner").classList.remove("show");
+      blackoutOverlay.classList.add("active");
       showScreen("screen-fireworks");
-      startFireworksCanvas();
-      setTimeout(() => {
-        document.getElementById("btn-open-card").style.display = "inline-block";
-      }, 3500);
+      resetFireworksCanvas();
+      startFireworksLoop();
+
+      // 1. เปิดฉากด้วยเสียงพุ่ง Intro-Firework_2.mp3 และพลุลูกแรกใหญ่พิเศษตามกล้อง
+      if (fireworkIntroAudio && fireworkIntroAudio.src) {
+        fireworkIntroAudio.currentTime = 0;
+        fireworkIntroAudio.play().catch(() => {});
+      }
+      launchHeroFirework();
+
+      // เล่นเสียงหลักต่อเนื่อง firwork 2.wav
+      if (fireworkBedAudio && fireworkBedAudio.src) {
+        fireworkBedAudio.currentTime = 0;
+        fireworkBedAudio.volume = 0.45;
+        fireworkBedAudio.play().catch(() => {});
+        scheduleFirework(1400, () => {
+          if (fireworkBedAudio) fireworkBedAudio.volume = 0.82;
+        });
+      }
+
+      // 2. ไทม์ไลน์จุดพลุ 10 วินาทีแรก
+      const beatMap = [
+        { at: 650,  hero: false, count: 1 },
+        { at: 1350, hero: false, count: 2 },
+        { at: 2250, hero: true,  count: 1 },
+        { at: 3050, hero: false, count: 2 },
+        { at: 3950, hero: false, count: 1 },
+        { at: 4650, hero: true,  count: 1 },
+        { at: 5400, hero: false, count: 2 },
+        { at: 6250, hero: false, count: 2 },
+        { at: 7050, hero: true,  count: 1 },
+        { at: 7850, hero: false, count: 2 },
+        { at: 8650, hero: false, count: 3 },
+        { at: 9450, hero: true,  count: 1 }
+      ];
+
+      beatMap.forEach(item => {
+        scheduleFirework(item.at, () => {
+          if (item.hero) launchArtisticFirework(true);
+          for (let i = 0; i < item.count; i++) {
+            scheduleFirework(i * 140, () => launchArtisticFirework(false));
+          }
+        });
+      });
+
+      // 3. ครบ 10 วินาที: คืนกล้องนิ่งและแสดงข้อความ HAPPY NEW YEAR 2027 + สวัสดีปีใหม่
+      revealBannerTimer = setTimeout(() => {
+        cameraStage.style.transform = "translate3d(0, 0, 0) scale(1)";
+        document.getElementById("hny-banner").classList.add("show");
+
+        barrageTimer = setInterval(() => {
+          const big = Math.random() < 0.25;
+          launchArtisticFirework(big);
+          if (Math.random() < 0.5) {
+            scheduleFirework(280, () => launchArtisticFirework(false));
+          }
+        }, 1150);
+      }, 10000);
     }
 
     function openCard() {
@@ -617,77 +862,229 @@
     }
 
     function backToLogin() {
+      clearFireworkPatternTimers();
+      if (fireworkBedAudio) fireworkBedAudio.pause();
+      if (fireworkIntroAudio) fireworkIntroAudio.pause();
+      if (countdownAudio) countdownAudio.pause();
       pwdInput.value = "";
-      document.getElementById("btn-open-card").style.display = "none";
+      blackoutOverlay.classList.remove("active");
+      cameraStage.style.transform = "translate3d(0, 0, 0) scale(1)";
+      document.getElementById("hny-banner").classList.remove("show");
       updateSyncBadge();
       showScreen("screen-login");
     }
 
+    // --- ระบบพลุความละเอียดสูง ---
     const canvas = document.getElementById("fireworks");
     const ctx = canvas.getContext("2d");
-    let particles = [];
+    let rockets = [];
+    let sparks = [];
     let fwRunning = false;
+    let heroRocketId = null;
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function spawnFirework() {
-      const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
-      const y = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
-      const colors = ["#f3d58d", "#ff9e7d", "#a8e6ff", "#fff5cc", "#ffc2e2"];
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      const count = 48;
+    function resetFireworksCanvas() {
+      rockets = [];
+      sparks = [];
+      heroRocketId = null;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+
+    const palette = [
+      ["#fff4cc", "#f3d58d", "#e59a3c"],
+      ["#ffd6e7", "#ff85b3", "#d9468f"],
+      ["#d6f5ff", "#66d9ff", "#2589bd"],
+      ["#e2ffdb", "#8ce99a", "#37b24d"],
+      ["#efe2ff", "#b197fc", "#7048e8"]
+    ];
+
+    function launchHeroFirework() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const startX = w * 0.5;
+      const targetY = h * 0.24;
+      const id = Symbol("hero");
+      heroRocketId = id;
+
+      rockets.push({
+        id,
+        x: startX,
+        y: h + 20,
+        vx: 0,
+        vy: -13.5,
+        targetY,
+        colorSet: palette[0],
+        isHero: true,
+        trail: []
+      });
+    }
+
+    function launchArtisticFirework(isHero = false) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const startX = w * (0.18 + Math.random() * 0.64);
+      const targetY = h * (0.16 + Math.random() * 0.28);
+      const colorSet = palette[Math.floor(Math.random() * palette.length)];
+
+      rockets.push({
+        id: Symbol("r"),
+        x: startX,
+        y: h + 12,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -(10.5 + Math.random() * 2.5),
+        targetY,
+        colorSet,
+        isHero,
+        trail: []
+      });
+    }
+
+    function explodeRocket(r) {
+      const count = r.isHero ? 185 : 88;
+      const baseSpeed = r.isHero ? 7.8 : 4.6;
+      const [cCore, cMid, cOuter] = r.colorSet;
+
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const speed = Math.random() * 4.2 + 1.8;
-        particles.push({
-          x, y,
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+        const ringFactor = i % 5 === 0 ? 1.18 : 0.45 + Math.random() * 0.72;
+        const speed = baseSpeed * ringFactor;
+        const color = i % 3 === 0 ? cCore : (i % 2 === 0 ? cMid : cOuter);
+
+        sparks.push({
+          x: r.x,
+          y: r.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
+          size: r.isHero ? (2.2 + Math.random() * 2.2) : (1.5 + Math.random() * 1.5),
           alpha: 1,
+          decay: r.isHero ? (0.0085 + Math.random() * 0.006) : (0.013 + Math.random() * 0.009),
+          drag: 0.984,
+          gravity: r.isHero ? 0.075 : 0.06,
           color,
-          decay: Math.random() * 0.015 + 0.012
+          twinkle: Math.random() > 0.45,
+          trail: []
         });
       }
+
+      if (r.isHero && r.id === heroRocketId) {
+        cameraStage.style.transform = "translate3d(0, -10px, 0) scale(1.04)";
+        setTimeout(() => {
+          cameraStage.style.transform = "translate3d(0, 0, 0) scale(1)";
+        }, 260);
+      }
+    }
+
+    function updateCameraFollow(heroRocket) {
+      if (!heroRocket) return;
+      const h = window.innerHeight;
+      const progress = Math.max(0, Math.min(1, 1 - heroRocket.y / h));
+      const panY = (0.5 - progress) * 76;
+      const zoom = 1 + progress * 0.09;
+      cameraStage.style.transform = `translate3d(0, ${panY.toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`;
     }
 
     function animateFireworks() {
       if (!fwRunning) return;
-      ctx.fillStyle = "rgba(7, 14, 28, 0.18)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.alpha -= p.decay;
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.globalCompositeOperation = "lighter";
+
+      let activeHero = null;
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > (r.isHero ? 16 : 9)) r.trail.shift();
+
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy *= 0.986;
+
+        if (r.isHero && r.id === heroRocketId) {
+          activeHero = r;
+          updateCameraFollow(r);
+        }
+
+        for (let t = 0; t < r.trail.length; t++) {
+          const pt = r.trail[t];
+          const ratio = (t + 1) / r.trail.length;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, (r.isHero ? 3.4 : 2.0) * ratio, 0, Math.PI * 2);
+          ctx.fillStyle = r.colorSet[0];
+          ctx.globalAlpha = ratio * 0.85;
+          ctx.fill();
+        }
+
+        if (r.y <= r.targetY || r.vy >= -1.2) {
+          explodeRocket(r);
+          rockets.splice(i, 1);
+        }
+      }
+
+      if (!activeHero && heroRocketId !== null) {
+        heroRocketId = null;
+        cameraStage.style.transform = "translate3d(0, 0, 0) scale(1)";
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.trail.push({ x: s.x, y: s.y });
+        if (s.trail.length > 5) s.trail.shift();
+
+        s.vx *= s.drag;
+        s.vy = s.vy * s.drag + s.gravity;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.alpha -= s.decay;
+
+        if (s.alpha <= 0) {
+          sparks.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
+
+        const flicker = s.twinkle ? (0.65 + 0.35 * Math.sin(performance.now() * 0.03 + i)) : 1;
+
+        if (s.trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(s.trail[0].x, s.trail[0].y);
+          for (let t = 1; t < s.trail.length; t++) {
+            ctx.lineTo(s.trail[t].x, s.trail[t].y);
+          }
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.size * 0.75;
+          ctx.globalAlpha = s.alpha * 0.45;
+          ctx.stroke();
+        }
+
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = s.alpha * flicker;
         ctx.fill();
       }
+
       ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
       requestAnimationFrame(animateFireworks);
     }
 
-    function startFireworksCanvas() {
+    function startFireworksLoop() {
       if (fwRunning) return;
       fwRunning = true;
       animateFireworks();
-      spawnFirework();
-      setInterval(() => {
-        if (fwRunning) spawnFirework();
-      }, 950);
     }
 
     window.addEventListener("online", updateSyncBadge);
