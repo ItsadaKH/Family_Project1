@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#091224" />
-  <title>Happy New Year 2027 - ของขวัญสำหรับครอบครัว</title>
+  <meta name="theme-color" content="#070e1c" />
+  <title>2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Mali:wght@500;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-night: #091224;
-      --gold: #ffd97d;
-      --gold-strong: #ffbf3f;
-      --cream: #fff8eb;
-      --cream-text: #2c241b;
+      --bg-night: #070e1c;
+      --gold: #f3d58d;
+      --gold-strong: #e5be63;
+      --cream: #fcf8f0;
+      --cream-text: #2a231c;
+      --line: rgba(243, 213, 141, 0.22);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -24,8 +25,8 @@
       padding: 0;
       min-height: 100vh;
       font-family: 'Sarabun', sans-serif;
-      background: radial-gradient(circle at top, #162a4f 0%, var(--bg-night) 70%);
-      color: #ffffff;
+      background: radial-gradient(circle at 50% 18%, #11203d 0%, var(--bg-night) 72%);
+      color: #f7f9fc;
       overflow-x: hidden;
       display: flex;
       align-items: center;
@@ -46,10 +47,10 @@
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       padding: 24px 20px 36px;
       text-align: center;
-      animation: fadeIn 0.5s ease;
+      animation: fadeIn 0.45s ease;
     }
 
     .screen.active {
@@ -61,51 +62,51 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(14px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .title-script {
-      font-family: 'Mali', cursive;
-      font-size: 2.35rem;
-      font-weight: 700;
+    .minimal-title {
+      font-family: 'Sarabun', sans-serif;
+      font-size: 2.1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       color: var(--gold);
       margin: 0 0 10px;
-      text-shadow: 0 0 18px rgba(255, 217, 125, 0.45);
-      line-height: 1.3;
     }
 
-    .subtitle {
-      font-size: 1.35rem;
-      color: #e6ecf8;
+    .minimal-sub {
+      font-size: 1.3rem;
+      color: rgba(247, 249, 252, 0.82);
       margin: 0 0 22px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .offline-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 1.05rem;
-      padding: 8px 16px;
+      gap: 6px;
+      font-size: 1rem;
+      padding: 7px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 217, 125, 0.35);
-      color: #f3f7ff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      color: rgba(247, 249, 252, 0.88);
       margin-bottom: 18px;
     }
 
+    /* หน้า 1: รหัสผ่าน */
     .pwd-display {
       width: 100%;
-      max-width: 280px;
-      font-size: 2.6rem;
+      max-width: 270px;
+      font-size: 2.5rem;
       font-weight: 700;
-      letter-spacing: 0.25em;
+      letter-spacing: 0.24em;
       text-align: center;
-      padding: 16px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 2px solid rgba(255, 217, 125, 0.55);
+      padding: 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(243, 213, 141, 0.45);
       color: var(--gold);
       margin-bottom: 18px;
       outline: none;
@@ -114,7 +115,7 @@
     .keypad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+      gap: 12px;
       width: 100%;
       max-width: 300px;
       margin-bottom: 20px;
@@ -122,150 +123,172 @@
 
     .key-btn {
       font-family: 'Sarabun', sans-serif;
-      font-size: 1.9rem;
-      font-weight: 700;
-      padding: 18px 0;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.1);
+      font-size: 1.85rem;
+      font-weight: 600;
+      padding: 17px 0;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
       color: #fff;
       cursor: pointer;
       transition: transform 0.1s, background 0.15s;
     }
 
     .key-btn:active {
-      transform: scale(0.94);
-      background: rgba(255, 217, 125, 0.35);
+      transform: scale(0.95);
+      background: rgba(243, 213, 141, 0.22);
     }
 
     .btn-primary {
       width: 100%;
       max-width: 300px;
-      font-family: 'Mali', cursive;
-      font-size: 1.55rem;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 1.45rem;
       font-weight: 700;
-      padding: 18px 24px;
+      padding: 17px 24px;
       border-radius: 999px;
       border: none;
       background: linear-gradient(135deg, var(--gold) 0%, var(--gold-strong) 100%);
-      color: #241908;
+      color: #16120a;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(255, 191, 63, 0.35);
-      transition: transform 0.15s;
+      box-shadow: 0 10px 26px rgba(229, 190, 99, 0.22);
     }
 
-    .btn-primary:active { transform: scale(0.96); }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-secondary {
-      margin-top: 14px;
+      margin-top: 12px;
       width: 100%;
       max-width: 300px;
       font-family: 'Sarabun', sans-serif;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 600;
       padding: 13px 18px;
       border-radius: 16px;
-      border: 1.5px solid rgba(255, 217, 125, 0.55);
-      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--gold);
       cursor: pointer;
     }
 
     .error-msg {
       color: #ff9c9c;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       margin-top: 14px;
       min-height: 1.6em;
     }
 
+    /* หน้า 2: เฉพาะตัวเลขเวลา */
     .timer-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
       width: 100%;
       max-width: 360px;
-      margin: 12px 0 24px;
     }
 
     .time-box {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1.5px solid rgba(255, 217, 125, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
       border-radius: 22px;
-      padding: 18px 10px;
+      padding: 24px 12px;
     }
 
     .time-num {
-      font-size: 3.1rem;
+      font-size: 3.4rem;
       font-weight: 700;
       color: var(--gold);
-      line-height: 1.1;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
     }
 
     .time-label {
-      font-size: 1.2rem;
-      color: #dbe4f5;
-      margin-top: 6px;
-    }
-
-    .big-countdown {
-      font-family: 'Mali', cursive;
-      font-size: 9.5rem;
-      font-weight: 700;
-      color: var(--gold);
-      text-shadow: 0 0 36px rgba(255, 217, 125, 0.85);
-      animation: popBeat 0.9s infinite;
-      line-height: 1;
-      margin: 20px 0;
-    }
-
-    @keyframes popBeat {
-      0%, 100% { transform: scale(1); }
-      45% { transform: scale(1.16); }
-    }
-
-    .time-note {
-      font-size: 1.05rem;
-      color: #9fb2d4;
+      font-size: 1.25rem;
+      color: rgba(247, 249, 252, 0.78);
       margin-top: 8px;
     }
 
+    /* โหมด 15 วินาทีสุดท้าย: เต็มจอมีเฉพาะตัวเลข */
+    .screen.fullscreen-countdown {
+      max-width: none;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    .big-countdown {
+      font-family: 'Sarabun', sans-serif;
+      font-size: min(44vw, 15rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 42px rgba(243, 213, 141, 0.45);
+      animation: softPulse 1s infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.92; }
+    }
+
     .test-btn {
-      margin-top: 20px;
+      margin-top: 28px;
       background: transparent;
-      border: 1px dashed rgba(255, 255, 255, 0.3);
-      color: rgba(255, 255, 255, 0.65);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.52);
       padding: 8px 16px;
       border-radius: 12px;
       font-size: 0.95rem;
       cursor: pointer;
     }
 
+    /* หน้า 3: หน้าพลุ (มีเฉพาะ สวัสดีปีใหม่ + Happy New Year 2027 + ปุ่มเปิดการ์ด) */
+    .hny-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      margin: 0 0 10px;
+      line-height: 1.12;
+      text-shadow: 0 0 24px rgba(243, 213, 141, 0.35);
+    }
+
+    .hny-th {
+      font-family: 'Mali', cursive;
+      font-size: 2.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 36px;
+      line-height: 1.3;
+    }
+
+    /* หน้า 4: การ์ดอวยพร */
     .card-paper {
       width: 100%;
       background: var(--cream);
       color: var(--cream-text);
-      border-radius: 28px;
+      border-radius: 26px;
       padding: 36px 26px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-      border: 3px solid #f0dec0;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(140, 90, 24, 0.18);
       text-align: center;
     }
 
-    .card-badge { font-size: 2.2rem; margin-bottom: 10px; }
-
     .card-to {
       font-family: 'Mali', cursive;
-      font-size: 2rem;
+      font-size: 1.95rem;
       font-weight: 700;
-      color: #8c5a18;
+      color: #7c521b;
       margin: 0 0 18px;
       line-height: 1.35;
     }
 
     .card-message {
       font-size: 1.55rem;
-      line-height: 1.75;
+      line-height: 1.8;
       margin: 0 0 26px;
       white-space: pre-line;
       text-align: left;
@@ -273,11 +296,10 @@
 
     .card-sender {
       font-family: 'Mali', cursive;
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 600;
-      color: #8c5a18;
+      color: #7c521b;
       text-align: right;
-      margin-top: 12px;
     }
   </style>
 </head>
@@ -285,14 +307,14 @@
 
   <canvas id="fireworks"></canvas>
 
-  <!-- หน้า 1: ใส่รหัสผ่าน -->
+  <!-- หน้า 1: รหัสผ่าน -->
   <section id="screen-login" class="screen active">
-    <h1 class="title-script">ของขวัญปีใหม่ 2027 🎆</h1>
-    <p class="subtitle">กรอกเลขวันเกิดของคุณ<br>เพื่อเปิดข้อความพิเศษ</p>
+    <h1 class="minimal-title">2027</h1>
+    <p class="minimal-sub">กรอกเลขวันเกิดของคุณ</p>
 
-    <div id="sync-status" class="offline-pill">⏳ กำลังเตรียมข้อมูลในเครื่อง...</div>
+    <div id="sync-status" class="offline-pill">กำลังเตรียมข้อมูล...</div>
 
-    <input type="text" id="pwd-input" class="pwd-display" placeholder="เช่น 17" readonly />
+    <input type="text" id="pwd-input" class="pwd-display" placeholder="17" readonly />
 
     <div class="keypad">
       <button class="key-btn" onclick="pressKey('1')">1</button>
@@ -309,16 +331,13 @@
       <button class="key-btn" onclick="backspacePwd()">⌫</button>
     </div>
 
-    <button id="btn-login" class="btn-primary" onclick="submitLogin()">เข้าสู่หน้าเคาท์ดาวน์</button>
-    <button id="btn-sync" class="btn-secondary" onclick="syncOfflineData(true)">📥 ดาวน์โหลดข้อมูลเก็บลงเครื่อง</button>
+    <button id="btn-login" class="btn-primary" onclick="submitLogin()">ถัดไป</button>
+    <button id="btn-sync" class="btn-secondary" onclick="syncOfflineData(true)">ดาวน์โหลดข้อมูลเก็บลงเครื่อง</button>
     <div id="login-error" class="error-msg"></div>
   </section>
 
-  <!-- หน้า 2: เคาท์ดาวน์ -->
+  <!-- หน้า 2: เฉพาะตัวเลขเวลา -->
   <section id="screen-countdown" class="screen">
-    <h1 class="title-script" id="welcome-name">สวัสดีปีใหม่</h1>
-    <p class="subtitle" id="countdown-subtitle">นับถอยหลังสู่ปี 2027 ด้วยกันนะ</p>
-
     <div id="normal-timer" class="timer-grid">
       <div class="time-box">
         <div class="time-num" id="t-days">00</div>
@@ -340,31 +359,28 @@
 
     <div id="final-15" style="display: none;">
       <div class="big-countdown" id="big-sec">15</div>
-      <p class="subtitle">เตรียมดูพลุกันเลย!</p>
     </div>
 
-    <p class="time-note" id="time-source-note">อ้างอิงเวลามาตรฐานประเทศไทย (UTC+7)</p>
-    <button class="test-btn" onclick="simulate15Seconds()">ทดสอบนับถอยหลัง 15 วินาทีสุดท้าย</button>
+    <button id="btn-test-15" class="test-btn" onclick="simulate15Seconds()">ทดสอบนับถอยหลัง 15 วินาทีสุดท้าย</button>
   </section>
 
-  <!-- หน้า 3: พลุฉลองปีใหม่ -->
+  <!-- หน้า 3: หน้าพลุ (มีเฉพาะ สวัสดีปีใหม่ + Happy New Year 2027) -->
   <section id="screen-fireworks" class="screen">
-    <h1 class="title-script" style="font-size: 2.9rem;">Happy New Year<br>2027! ✨</h1>
-    <p class="subtitle">ขอให้ปีใหม่นี้เต็มไปด้วยรอยยิ้ม<br>และสุขภาพที่แข็งแรงนะครับ</p>
+    <h1 class="hny-en">Happy New Year<br>2027</h1>
+    <p class="hny-th">สวัสดีปีใหม่</p>
     <button id="btn-open-card" class="btn-primary" style="display: none;" onclick="openCard()">
-      เปิดการ์ดอวยพรของฉัน 💌
+      เปิดการ์ด
     </button>
   </section>
 
   <!-- หน้า 4: การ์ดอวยพร -->
   <section id="screen-card" class="screen">
     <div class="card-paper">
-      <div class="card-badge">🎊 ✨ 🎊</div>
       <h2 class="card-to" id="card-name">ถึง คุณ</h2>
       <p class="card-message" id="card-msg"></p>
       <div class="card-sender" id="card-sender"></div>
     </div>
-    <button class="btn-primary" style="margin-top: 24px;" onclick="backToLogin()">ดูของคนอื่น</button>
+    <button class="btn-secondary" style="margin-top: 22px;" onclick="backToLogin()">กลับหน้าแรก</button>
   </section>
 
   <script>
@@ -375,7 +391,6 @@
     let timeOffset = 0;
     let targetTime = new Date("2027-01-01T00:00:00+07:00").getTime();
     let countdownInterval = null;
-    let usedOfflineCache = false;
 
     const pwdInput = document.getElementById("pwd-input");
     const syncStatusEl = document.getElementById("sync-status");
@@ -388,7 +403,9 @@
     function backspacePwd() { pwdInput.value = pwdInput.value.slice(0, -1); }
 
     function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".screen").forEach(el => {
+        el.classList.remove("active", "fullscreen-countdown");
+      });
       document.getElementById(id).classList.add("active");
     }
 
@@ -413,13 +430,13 @@
     function updateSyncBadge() {
       const cached = readCache();
       if (!navigator.onLine && cached && cached.users) {
-        syncStatusEl.textContent = `📵 ออฟไลน์ • พร้อมใช้ข้อมูลในเครื่อง (${formatThaiTime(cached.syncedAt)})`;
+        syncStatusEl.textContent = `ออฟไลน์ • พร้อมใช้ (${formatThaiTime(cached.syncedAt)})`;
       } else if (cached && cached.users) {
-        syncStatusEl.textContent = `✅ โหลดลงเครื่องแล้ว (${formatThaiTime(cached.syncedAt)})`;
+        syncStatusEl.textContent = `บันทึกในเครื่องแล้ว (${formatThaiTime(cached.syncedAt)})`;
       } else if (!navigator.onLine) {
-        syncStatusEl.textContent = "📵 ไม่มีเน็ตและยังไม่มีข้อมูลในเครื่อง";
+        syncStatusEl.textContent = "ไม่มีสัญญาณและยังไม่มีข้อมูลในเครื่อง";
       } else {
-        syncStatusEl.textContent = "⏳ พร้อมดาวน์โหลดข้อมูลลงเครื่อง";
+        syncStatusEl.textContent = "พร้อมดาวน์โหลดข้อมูลลงเครื่อง";
       }
     }
 
@@ -450,7 +467,7 @@
           updateSyncBadge();
           if (manual) {
             document.getElementById("login-error").style.color = "#9effb8";
-            document.getElementById("login-error").textContent = "ดาวน์โหลดข้อมูลเก็บลงเครื่องเรียบร้อยแล้ว";
+            document.getElementById("login-error").textContent = "ดาวน์โหลดเรียบร้อย";
           }
         }
       } catch {
@@ -459,13 +476,13 @@
           const cached = readCache();
           document.getElementById("login-error").style.color = "#ff9c9c";
           document.getElementById("login-error").textContent = cached
-            ? "เน็ตอับสัญญาณ แต่ยังใช้ข้อมูลเดิมในเครื่องได้ครับ"
-            : "ดาวน์โหลดไม่สำเร็จ กรุณาเช็กอินเทอร์เน็ต";
+            ? "ใช้ข้อมูลที่บันทึกไว้ในเครื่องได้"
+            : "ดาวน์โหลดไม่สำเร็จ";
         }
       } finally {
         if (manual) {
           btnSync.disabled = false;
-          btnSync.textContent = "📥 ดาวน์โหลดข้อมูลเก็บลงเครื่อง";
+          btnSync.textContent = "ดาวน์โหลดข้อมูลเก็บลงเครื่อง";
         }
       }
     }
@@ -477,7 +494,7 @@
       errEl.style.color = "#ff9c9c";
 
       if (!pwd) {
-        errEl.textContent = "กรุณากดเลขวันเกิดก่อนนะครับ";
+        errEl.textContent = "กรุณากรอกเลขวันเกิด";
         return;
       }
 
@@ -498,7 +515,6 @@
           currentUser = data.user;
           timeOffset = data.serverTime - Date.now();
           if (data.targetTime) targetTime = data.targetTime;
-          usedOfflineCache = false;
 
           const cached = readCache() || { users: {} };
           cached.users[pwd] = data.user;
@@ -511,7 +527,7 @@
           return;
         }
         if (data.status === "not_found") {
-          errEl.textContent = "ไม่พบรหัสวันเกิดนี้ กรุณาลองใหม่ครับ";
+          errEl.textContent = "ไม่พบรหัสนี้";
           return;
         }
       } catch {
@@ -520,34 +536,32 @@
           currentUser = cached.users[pwd];
           timeOffset = cached.timeOffset || 0;
           if (cached.targetTime) targetTime = cached.targetTime;
-          usedOfflineCache = true;
           enterCountdown();
           return;
         }
-        errEl.textContent = "เน็ตอับสัญญาณ และไม่พบข้อมูลที่บันทึกไว้ในเครื่องครับ";
+        errEl.textContent = "ไม่มีสัญญาณและไม่พบข้อมูลในเครื่อง";
       } finally {
         btn.disabled = false;
-        btn.textContent = "เข้าสู่หน้าเคาท์ดาวน์";
+        btn.textContent = "ถัดไป";
       }
     }
 
     function enterCountdown() {
-      document.getElementById("welcome-name").textContent = `สวัสดีปีใหม่ ${currentUser.name}`;
-      document.getElementById("time-source-note").textContent = usedOfflineCache
-        ? "โหมดออฟไลน์ • เทียบเวลาจากข้อมูลล่าสุดที่บันทึกในเครื่อง"
-        : "อ้างอิงเวลามาตรฐานประเทศไทย (UTC+7)";
       showScreen("screen-countdown");
       startCountdown();
     }
 
     function startCountdown() {
       if (countdownInterval) clearInterval(countdownInterval);
+      const countdownSecEl = document.getElementById("screen-countdown");
+
       const tick = () => {
         const now = Date.now() + timeOffset;
         const diff = targetTime - now;
 
         if (diff <= 0) {
           clearInterval(countdownInterval);
+          countdownSecEl.classList.remove("fullscreen-countdown");
           triggerFireworksShow();
           return;
         }
@@ -555,12 +569,14 @@
         const totalSecs = Math.ceil(diff / 1000);
         if (totalSecs <= 15) {
           document.getElementById("normal-timer").style.display = "none";
-          document.getElementById("countdown-subtitle").style.display = "none";
+          document.getElementById("btn-test-15").style.display = "none";
           document.getElementById("final-15").style.display = "block";
+          countdownSecEl.classList.add("fullscreen-countdown");
           document.getElementById("big-sec").textContent = totalSecs;
         } else {
+          countdownSecEl.classList.remove("fullscreen-countdown");
           document.getElementById("normal-timer").style.display = "grid";
-          document.getElementById("countdown-subtitle").style.display = "block";
+          document.getElementById("btn-test-15").style.display = "inline-block";
           document.getElementById("final-15").style.display = "none";
 
           const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -584,11 +600,12 @@
     }
 
     function triggerFireworksShow() {
+      document.getElementById("btn-open-card").style.display = "none";
       showScreen("screen-fireworks");
       startFireworksCanvas();
       setTimeout(() => {
         document.getElementById("btn-open-card").style.display = "inline-block";
-      }, 4000);
+      }, 3500);
     }
 
     function openCard() {
@@ -621,7 +638,7 @@
     function spawnFirework() {
       const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
       const y = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
-      const colors = ["#ffd97d", "#ff9e7d", "#a8e6ff", "#fff5cc", "#ffc2e2"];
+      const colors = ["#f3d58d", "#ff9e7d", "#a8e6ff", "#fff5cc", "#ffc2e2"];
       const color = colors[Math.floor(Math.random() * colors.length)];
       const count = 48;
       for (let i = 0; i < count; i++) {
@@ -640,7 +657,7 @@
 
     function animateFireworks() {
       if (!fwRunning) return;
-      ctx.fillStyle = "rgba(9, 18, 36, 0.18)";
+      ctx.fillStyle = "rgba(7, 14, 28, 0.18)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -656,7 +673,7 @@
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
