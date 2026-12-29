@@ -43,9 +43,9 @@
 
   <section id="screen-login" class="screen active">
     <h1 class="minimal-title">2027</h1>
-    <p class="minimal-sub">กรอกเลขวันเกิดของคุณ</p>
+    <p class="minimal-sub">กรอกวันและเดือนเกิดของคุณ (เช่น 1712)</p>
     <div id="sync-status" class="offline-pill">กำลังเตรียมข้อมูล...</div>
-    <input type="text" id="pwd-input" class="pwd-display" placeholder="17" readonly />
+    <input type="text" id="pwd-input" class="pwd-display" placeholder="1712" maxlength="4" inputmode="numeric" readonly />
     <div class="keypad">
       <button class="key-btn" onclick="pressKey('1')">1</button><button class="key-btn" onclick="pressKey('2')">2</button><button class="key-btn" onclick="pressKey('3')">3</button>
       <button class="key-btn" onclick="pressKey('4')">4</button><button class="key-btn" onclick="pressKey('5')">5</button><button class="key-btn" onclick="pressKey('6')">6</button>
@@ -90,7 +90,7 @@
 
   <script>
     // === ส่วนที่ต้องแก้ / ตรวจเช็ก (ไม่ย่อ) ===
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySiYZWr5HCwzReIh410RxGHFJa2aztwdirkhehgw7B0KK5muQr7mVd2E4596YjjsEb/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8g0r7k6x1nY9y3v5X2Z4Jqj8lW9eV7xY6z5FQ/exec";
     const CACHE_KEY = "hny2027_family_cache_v1";
     const HANG_BEFORE_EXPLODE_MS = 2000;
 
@@ -130,7 +130,7 @@
     const clearTimers = () => { fireworkPatternTimers.forEach(clearTimeout); fireworkPatternTimers = []; clearInterval(barrageTimer); clearTimeout(revealBannerTimer); };
     const scheduleFw = (ms, fn) => fireworkPatternTimers.push(setTimeout(fn, ms));
 
-    const pressKey = n => { if (pwdInput.value.length < 6) pwdInput.value += n; document.getElementById("login-error").textContent = ""; };
+    const pressKey = n => { if (pwdInput.value.length < 4) pwdInput.value += n; document.getElementById("login-error").textContent = ""; };
     const clearPwd = () => { pwdInput.value = ""; };
     const backspacePwd = () => { pwdInput.value = pwdInput.value.slice(0, -1); };
     const showScreen = id => { document.querySelectorAll(".screen").forEach(el => el.classList.remove("active", "fullscreen-countdown")); document.getElementById(id).classList.add("active"); };
@@ -166,7 +166,7 @@
       initAudioAssets(); getAudioCtx();
       const pwd = pwdInput.value.trim(), errEl = document.getElementById("login-error"), btn = document.getElementById("btn-login");
       errEl.style.color = "#ff9c9c";
-      if (!pwd) { errEl.textContent = "กรุณากรอกเลขวันเกิด"; return; }
+      if (!/^\d{4}$/.test(pwd)) { errEl.textContent = "กรุณากรอกวันและเดือนเกิด 4 หลัก (เช่น 1712)"; return; }
       btn.disabled = true; btn.textContent = "กำลังตรวจสอบ..."; errEl.textContent = "";
       try {
         const ac = new AbortController(); const tid = setTimeout(() => ac.abort(), 4000);
@@ -236,7 +236,6 @@
       revealBannerTimer = setTimeout(() => {
         cameraStage.style.transform = "translate3d(0,0,0) scale(1)";
         document.getElementById("hny-banner").classList.add("show");
-        // เบาเสียง firework2.wav ลงเหลือ 30% หลังข้อความขึ้น แล้วเล่น backgound.wav วนลูป
         if (fireworkBedAudio) { fireworkBedAudio.volume = 0.3; }
         if (bgMusicAudio?.src) { bgMusicAudio.currentTime = 0; bgMusicAudio.loop = true; bgMusicAudio.play().catch(() => {}); }
         barrageTimer = setInterval(() => { launchArtisticFirework(Math.random() < .25); if (Math.random() < .5) scheduleFw(300, () => launchArtisticFirework(false)); }, 1250);
