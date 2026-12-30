@@ -55,6 +55,10 @@
     </div>
     <button id="btn-login" class="btn-primary" onclick="submitLogin()">ถัดไป</button>
     <button id="btn-sync" class="btn-secondary" onclick="syncOfflineData(true)">ดาวน์โหลดข้อมูลเก็บลงเครื่อง</button>
+    <div id="test-1704-box" style="display:none; width:100%; max-width:300px; margin-top:14px;">
+      <button id="btn-test-1704-15" class="test-btn" style="width:100%; margin-top:0;" onclick="simulate15Seconds()">ทดสอบระบบ: นับถอยหลัง 15 วิ</button>
+      <button id="btn-test-1704-show" class="test-btn" style="width:100%; margin-top:8px;" onclick="testShowNow1704()">ทดสอบระบบ: ยิงพลุ + เสียงทันที</button>
+    </div>
     <div id="login-error" class="error-msg"></div>
   </section>
 
@@ -70,7 +74,6 @@
       <div class="strip-unit"><div class="strip-num" id="t-secs">00</div><div class="strip-label">วิ</div></div>
     </div>
     <div id="final-15" style="display:none"><div class="big-countdown" id="big-sec">15</div></div>
-    <button id="btn-test-15" class="test-btn" onclick="simulate15Seconds()">ทดสอบนับถอยหลัง 15 วินาทีสุดท้าย</button>
     <button id="btn-switch-user" class="test-btn" onclick="switchUser()">เปลี่ยนรหัส</button>
   </section>
 
@@ -134,9 +137,19 @@
     const clearTimers = () => { fireworkPatternTimers.forEach(clearTimeout); fireworkPatternTimers = []; clearInterval(barrageTimer); clearTimeout(revealBannerTimer); };
     const scheduleFw = (ms, fn) => fireworkPatternTimers.push(setTimeout(fn, ms));
 
-    const pressKey = n => { if (pwdInput.value.length < 4) pwdInput.value += n; document.getElementById("login-error").textContent = ""; };
-    const clearPwd = () => { pwdInput.value = ""; };
-    const backspacePwd = () => { pwdInput.value = pwdInput.value.slice(0, -1); };
+    function updateTest1704Visibility() {
+      const box = document.getElementById("test-1704-box");
+      if (!box) return;
+      box.style.display = pwdInput.value === "1704" ? "block" : "none";
+    }
+
+    const pressKey = n => {
+      if (pwdInput.value.length < 4) pwdInput.value += n;
+      document.getElementById("login-error").textContent = "";
+      updateTest1704Visibility();
+    };
+    const clearPwd = () => { pwdInput.value = ""; updateTest1704Visibility(); };
+    const backspacePwd = () => { pwdInput.value = pwdInput.value.slice(0, -1); updateTest1704Visibility(); };
     const showScreen = id => { document.querySelectorAll(".screen").forEach(el => el.classList.remove("active", "fullscreen-countdown")); document.getElementById(id).classList.add("active"); };
     const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; } };
     const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } };
@@ -246,6 +259,7 @@
       currentUser = null; currentPwd = null;
       clearSession();
       pwdInput.value = "";
+      updateTest1704Visibility();
       blackoutOverlay.classList.remove("active");
       cameraStage.style.transform = "translate3d(0,0,0) scale(1)";
       document.getElementById("hny-banner").classList.remove("show");
@@ -262,12 +276,11 @@
         const total = Math.ceil(diff / 1000);
         if (total <= 10 && !countdownSoundPlayed) { countdownSoundPlayed = true; playCountdownSound(); }
         if (total <= 15) {
-          document.getElementById("normal-timer").style.display = "none"; document.getElementById("btn-test-15").style.display = "none";
-          document.getElementById("btn-switch-user").style.display = "none";
+          document.getElementById("normal-timer").style.display = "none"; document.getElementById("btn-switch-user").style.display = "none";
           document.getElementById("final-15").style.display = "block"; secEl.classList.add("fullscreen-countdown"); document.getElementById("big-sec").textContent = total;
         } else {
           secEl.classList.remove("fullscreen-countdown"); document.getElementById("normal-timer").style.display = "flex";
-          document.getElementById("btn-test-15").style.display = "inline-block"; document.getElementById("btn-switch-user").style.display = "inline-block";
+          document.getElementById("btn-switch-user").style.display = "inline-block";
           document.getElementById("final-15").style.display = "none";
           const pad = v => String(Math.floor(v)).padStart(2, "0");
           document.getElementById("t-days").textContent = pad(diff / 86400000);
@@ -279,7 +292,40 @@
       tick(); countdownInterval = setInterval(tick, 180);
     }
 
-    function simulate15Seconds() { initAudioAssets(); getAudioCtx(); countdownSoundPlayed = false; showSequenceStarted = false; targetTime = Date.now() + timeOffset + 15000; startCountdown(); }
+    function ensureTestUser1704() {
+      if (currentUser) return;
+      const cached = readCache();
+      if (cached?.users?.["1704"]) {
+        currentPwd = "1704";
+        currentUser = cached.users["1704"];
+        return;
+      }
+      currentPwd = "1704";
+      currentUser = {
+        name: "โหมดทดสอบ 1704",
+        message: "ข้อความทดสอบระบบการ์ดปีใหม่ 2027",
+        sender: "ระบบทดสอบ"
+      };
+    }
+
+    function simulate15Seconds() {
+      ensureTestUser1704();
+      initAudioAssets(); getAudioCtx();
+      countdownSoundPlayed = false; showSequenceStarted = false;
+      targetTime = Date.now() + timeOffset + 15000;
+      renderUserTag();
+      showScreen("screen-countdown");
+      startCountdown();
+    }
+
+    function testShowNow1704() {
+      ensureTestUser1704();
+      initAudioAssets(); getAudioCtx();
+      clearInterval(countdownInterval);
+      countdownSoundPlayed = true;
+      showSequenceStarted = false;
+      runNewYearShowSequence();
+    }
 
     function runNewYearShowSequence() {
       if (showSequenceStarted) return;
@@ -383,6 +429,7 @@
     addEventListener("online", updateSyncBadge); addEventListener("offline", updateSyncBadge);
     addEventListener("load", () => {
       updateSyncBadge();
+      updateTest1704Visibility();
       const session = readSession();
       if (session?.user && session?.pwd) {
         currentPwd = session.pwd;
