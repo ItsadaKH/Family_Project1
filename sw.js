@@ -1,4 +1,4 @@
-const CACHE_NAME = "hny2027-family-v7";
+const CACHE_NAME = "hny2027-family-v8";
 
 const ASSETS = [
   "./",

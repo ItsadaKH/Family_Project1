@@ -55,10 +55,6 @@
     </div>
     <button id="btn-login" class="btn-primary" onclick="submitLogin()">ถัดไป</button>
     <button id="btn-sync" class="btn-secondary" onclick="syncOfflineData(true)">ดาวน์โหลดข้อมูลเก็บลงเครื่อง</button>
-    <div id="test-1704-box" style="display:none; width:100%; max-width:300px; margin-top:14px;">
-      <button id="btn-test-1704-15" class="test-btn" style="width:100%; margin-top:0;" onclick="simulate15Seconds()">ทดสอบระบบ: นับถอยหลัง 15 วิ</button>
-      <button id="btn-test-1704-show" class="test-btn" style="width:100%; margin-top:8px;" onclick="testShowNow1704()">ทดสอบระบบ: ยิงพลุ + เสียงทันที</button>
-    </div>
     <div id="login-error" class="error-msg"></div>
   </section>
 
@@ -74,6 +70,10 @@
       <div class="strip-unit"><div class="strip-num" id="t-secs">00</div><div class="strip-label">วิ</div></div>
     </div>
     <div id="final-15" style="display:none"><div class="big-countdown" id="big-sec">15</div></div>
+    <div id="test-1704-box" style="display:none; width:100%; max-width:300px; margin-top:16px;">
+      <button id="btn-test-1704-15" class="test-btn" style="width:100%; margin-top:0;" onclick="simulate15Seconds()">ทดสอบระบบ: นับถอยหลัง 15 วิ</button>
+      <button id="btn-test-1704-show" class="test-btn" style="width:100%; margin-top:8px;" onclick="testShowNow1704()">ทดสอบระบบ: ยิงพลุ + เสียงทันที</button>
+    </div>
     <button id="btn-switch-user" class="test-btn" onclick="switchUser()">เปลี่ยนรหัส</button>
   </section>
 
@@ -137,19 +137,9 @@
     const clearTimers = () => { fireworkPatternTimers.forEach(clearTimeout); fireworkPatternTimers = []; clearInterval(barrageTimer); clearTimeout(revealBannerTimer); };
     const scheduleFw = (ms, fn) => fireworkPatternTimers.push(setTimeout(fn, ms));
 
-    function updateTest1704Visibility() {
-      const box = document.getElementById("test-1704-box");
-      if (!box) return;
-      box.style.display = pwdInput.value === "1704" ? "block" : "none";
-    }
-
-    const pressKey = n => {
-      if (pwdInput.value.length < 4) pwdInput.value += n;
-      document.getElementById("login-error").textContent = "";
-      updateTest1704Visibility();
-    };
-    const clearPwd = () => { pwdInput.value = ""; updateTest1704Visibility(); };
-    const backspacePwd = () => { pwdInput.value = pwdInput.value.slice(0, -1); updateTest1704Visibility(); };
+    const pressKey = n => { if (pwdInput.value.length < 4) pwdInput.value += n; document.getElementById("login-error").textContent = ""; };
+    const clearPwd = () => { pwdInput.value = ""; };
+    const backspacePwd = () => { pwdInput.value = pwdInput.value.slice(0, -1); };
     const showScreen = id => { document.querySelectorAll(".screen").forEach(el => el.classList.remove("active", "fullscreen-countdown")); document.getElementById(id).classList.add("active"); };
     const readCache = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch { return null; } };
     const readSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; } };
@@ -185,6 +175,12 @@
     function updateSyncBadge() {
       const c = readCache();
       syncStatusEl.textContent = !navigator.onLine && c?.users ? `ออฟไลน์ • พร้อมใช้ (${fmtTime(c.syncedAt)})` : c?.users ? `บันทึกในเครื่องแล้ว (${fmtTime(c.syncedAt)})` : !navigator.onLine ? "ไม่มีสัญญาณและยังไม่มีข้อมูลในเครื่อง" : "พร้อมดาวน์โหลดข้อมูลลงเครื่อง";
+    }
+
+    function updateTest1704Box(show = currentPwd === "1704") {
+      const box = document.getElementById("test-1704-box");
+      if (!box) return;
+      box.style.display = show ? "block" : "none";
     }
 
     async function syncOfflineData(manual = false) {
@@ -248,6 +244,7 @@
     function enterCountdown() {
       countdownSoundPlayed = false; showSequenceStarted = false;
       renderUserTag();
+      updateTest1704Box(currentPwd === "1704");
       showScreen("screen-countdown");
       startCountdown();
     }
@@ -259,7 +256,7 @@
       currentUser = null; currentPwd = null;
       clearSession();
       pwdInput.value = "";
-      updateTest1704Visibility();
+      updateTest1704Box(false);
       blackoutOverlay.classList.remove("active");
       cameraStage.style.transform = "translate3d(0,0,0) scale(1)";
       document.getElementById("hny-banner").classList.remove("show");
@@ -270,6 +267,7 @@
     function startCountdown() {
       clearInterval(countdownInterval);
       const secEl = document.getElementById("screen-countdown");
+      const is1704 = currentPwd === "1704";
       const tick = () => {
         const diff = targetTime - (Date.now() + timeOffset);
         if (diff <= 0) { clearInterval(countdownInterval); secEl.classList.remove("fullscreen-countdown"); runNewYearShowSequence(); return; }
@@ -277,10 +275,12 @@
         if (total <= 10 && !countdownSoundPlayed) { countdownSoundPlayed = true; playCountdownSound(); }
         if (total <= 15) {
           document.getElementById("normal-timer").style.display = "none"; document.getElementById("btn-switch-user").style.display = "none";
+          updateTest1704Box(false);
           document.getElementById("final-15").style.display = "block"; secEl.classList.add("fullscreen-countdown"); document.getElementById("big-sec").textContent = total;
         } else {
           secEl.classList.remove("fullscreen-countdown"); document.getElementById("normal-timer").style.display = "flex";
           document.getElementById("btn-switch-user").style.display = "inline-block";
+          updateTest1704Box(is1704);
           document.getElementById("final-15").style.display = "none";
           const pad = v => String(Math.floor(v)).padStart(2, "0");
           document.getElementById("t-days").textContent = pad(diff / 86400000);
@@ -292,34 +292,14 @@
       tick(); countdownInterval = setInterval(tick, 180);
     }
 
-    function ensureTestUser1704() {
-      if (currentUser) return;
-      const cached = readCache();
-      if (cached?.users?.["1704"]) {
-        currentPwd = "1704";
-        currentUser = cached.users["1704"];
-        return;
-      }
-      currentPwd = "1704";
-      currentUser = {
-        name: "โหมดทดสอบ 1704",
-        message: "ข้อความทดสอบระบบการ์ดปีใหม่ 2027",
-        sender: "ระบบทดสอบ"
-      };
-    }
-
     function simulate15Seconds() {
-      ensureTestUser1704();
       initAudioAssets(); getAudioCtx();
       countdownSoundPlayed = false; showSequenceStarted = false;
       targetTime = Date.now() + timeOffset + 15000;
-      renderUserTag();
-      showScreen("screen-countdown");
       startCountdown();
     }
 
     function testShowNow1704() {
-      ensureTestUser1704();
       initAudioAssets(); getAudioCtx();
       clearInterval(countdownInterval);
       countdownSoundPlayed = true;
@@ -429,7 +409,7 @@
     addEventListener("online", updateSyncBadge); addEventListener("offline", updateSyncBadge);
     addEventListener("load", () => {
       updateSyncBadge();
-      updateTest1704Visibility();
+      updateTest1704Box(false);
       const session = readSession();
       if (session?.user && session?.pwd) {
         currentPwd = session.pwd;
