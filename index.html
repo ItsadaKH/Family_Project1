@@ -148,6 +148,27 @@
     const clearSession = () => { try { localStorage.removeItem(SESSION_KEY); } catch {} };
     const fmtTime = ts => new Date(ts).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
+    async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+      const ac = new AbortController();
+      const tid = setTimeout(() => ac.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ac.signal, cache: "no-store" });
+        const text = await res.text();
+        return JSON.parse(text);
+      } finally {
+        clearTimeout(tid);
+      }
+    }
+
+    function applyServerTiming(data) {
+      if (typeof data?.serverTime === "number" && Number.isFinite(data.serverTime)) {
+        timeOffset = data.serverTime - Date.now();
+      }
+      if (typeof data?.targetTime === "number" && Number.isFinite(data.targetTime)) {
+        targetTime = data.targetTime;
+      }
+    }
+
     function updateSyncBadge() {
       const c = readCache();
       syncStatusEl.textContent = !navigator.onLine && c?.users ? `ออฟไลน์ • พร้อมใช้ (${fmtTime(c.syncedAt)})` : c?.users ? `บันทึกในเครื่องแล้ว (${fmtTime(c.syncedAt)})` : !navigator.onLine ? "ไม่มีสัญญาณและยังไม่มีข้อมูลในเครื่อง" : "พร้อมดาวน์โหลดข้อมูลลงเครื่อง";
@@ -157,13 +178,11 @@
       const btn = document.getElementById("btn-sync");
       if (manual) { btn.disabled = true; btn.textContent = "กำลังดาวน์โหลด..."; }
       try {
-        const ac = new AbortController(); const tid = setTimeout(() => ac.abort(), 5000);
-        const data = await (await fetch(`${SCRIPT_URL}?action=sync`, { signal: ac.signal })).json();
-        clearTimeout(tid);
-        if (data.status === "ok" && data.users) {
-          const payload = { users: data.users, timeOffset: data.serverTime - Date.now(), targetTime: data.targetTime || targetTime, syncedAt: Date.now() };
+        const data = await fetchJsonWithTimeout(`${SCRIPT_URL}?action=sync`, 5000);
+        if (data?.status === "ok" && data.users) {
+          applyServerTiming(data);
+          const payload = { users: data.users, timeOffset, targetTime, syncedAt: Date.now() };
           localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
-          timeOffset = payload.timeOffset; targetTime = payload.targetTime;
           if (currentPwd && data.users[currentPwd]) {
             currentUser = data.users[currentPwd];
             saveSession(currentPwd, currentUser);
@@ -190,21 +209,22 @@
       if (!/^\d{4}$/.test(pwd)) { errEl.textContent = "กรุณากรอกวันและเดือนเกิด 4 หลัก (เช่น 1712)"; return; }
       btn.disabled = true; btn.textContent = "กำลังตรวจสอบ..."; errEl.textContent = "";
       try {
-        const ac = new AbortController(); const tid = setTimeout(() => ac.abort(), 4000);
-        const data = await (await fetch(`${SCRIPT_URL}?action=login&password=${encodeURIComponent(pwd)}`, { signal: ac.signal })).json();
-        clearTimeout(tid);
-        if (data.status === "ok" && data.user) {
-          currentPwd = pwd; currentUser = data.user; timeOffset = data.serverTime - Date.now(); if (data.targetTime) targetTime = data.targetTime;
+        const data = await fetchJsonWithTimeout(`${SCRIPT_URL}?action=login&password=${encodeURIComponent(pwd)}`, 4000);
+        if (data?.status === "ok" && data.user) {
+          currentPwd = pwd; currentUser = data.user;
+          applyServerTiming(data);
           const cached = readCache() || { users: {} }; cached.users[pwd] = data.user; cached.timeOffset = timeOffset; cached.targetTime = targetTime; cached.syncedAt = Date.now();
           localStorage.setItem(CACHE_KEY, JSON.stringify(cached));
           saveSession(pwd, data.user);
           enterCountdown(); return;
         }
-        if (data.status === "not_found") { errEl.textContent = "ไม่พบรหัสนี้"; return; }
+        if (data?.status === "not_found") { errEl.textContent = "ไม่พบรหัสนี้"; return; }
       } catch {
         const cached = readCache();
         if (cached?.users?.[pwd]) {
-          currentPwd = pwd; currentUser = cached.users[pwd]; timeOffset = cached.timeOffset || 0; if (cached.targetTime) targetTime = cached.targetTime;
+          currentPwd = pwd; currentUser = cached.users[pwd];
+          if (typeof cached.timeOffset === "number") timeOffset = cached.timeOffset;
+          if (typeof cached.targetTime === "number") targetTime = cached.targetTime;
           saveSession(pwd, currentUser);
           enterCountdown(); return;
         }
@@ -289,7 +309,13 @@
       }, 12000);
     }
 
-    function openCard() { if (!currentUser) return; document.getElementById("card-name").textContent = `ถึง ${currentUser.name}`; document.getElementById("card-msg").textContent = currentUser.message; document.getElementById("card-sender").textContent = currentUser.sender; showScreen("screen-card"); }
+    function openCard() {
+      if (!currentUser) return;
+      document.getElementById("card-name").textContent = `ถึง ${currentUser.name || "คุณ"}`;
+      document.getElementById("card-msg").textContent = currentUser.message || "";
+      document.getElementById("card-sender").textContent = currentUser.sender || "";
+      showScreen("screen-card");
+    }
     function backToLogin() {
       clearTimers();
       [fireworkBedAudio, fireworkIntroAudio, countdownAudio, bgMusicAudio].forEach(a => a && a.pause());
@@ -361,8 +387,8 @@
       if (session?.user && session?.pwd) {
         currentPwd = session.pwd;
         currentUser = session.user;
-        timeOffset = session.timeOffset || 0;
-        targetTime = session.targetTime || targetTime;
+        if (typeof session.timeOffset === "number") timeOffset = session.timeOffset;
+        if (typeof session.targetTime === "number") targetTime = session.targetTime;
         syncOfflineData(false);
         enterCountdown();
       } else {
@@ -373,3 +399,6 @@
   </script>
 </body>
 </html>
+```[cite: 12]
+
+ถ้ากด **ดาวน์โหลดข้อมูลเก็บลงเครื่อง** แล้วยังขึ้น `ดาวน์โหลดไม่สำเร็จ` อยู่ ให้ลองเปิดลิงก์ `SCRIPT_URL` ในเบราว์เซอร์ตรงๆ เพื่อดูว่าฝั่ง `Code.gs` คืน JSON ปกติไหมครับ[cite: 12]

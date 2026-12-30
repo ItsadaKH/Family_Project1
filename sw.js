@@ -1,4 +1,4 @@
-const CACHE_NAME = "hny2027-family-v5";
+const CACHE_NAME = "hny2027-family-v6";
 
 const ASSETS = [
   "./",
@@ -40,6 +40,23 @@ self.addEventListener("fetch", (event) => {
     url.hostname.includes("script.google.com") ||
     url.hostname.includes("script.googleusercontent.com")
   ) {
+    return;
+  }
+
+  if (event.request.mode === "navigate" || url.pathname.endsWith("/index.html")) {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" })
+        .then((response) => {
+          if (response && response.status === 200 && event.request.method === "GET") {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+    );
     return;
   }
 
